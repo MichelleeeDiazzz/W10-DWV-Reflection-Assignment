@@ -1,0 +1,201 @@
+---
+title: "Reflection on Labelled Data in R"
+subtitle: "W10 Data Wrangling and Visualization Reflection"
+author: "Michelle Diaz"
+institute: "MSDM, Cal Poly Pomona"
+date: "`r Sys.Date()`"
+format:
+  revealjs:
+    theme: serif
+    width: 1600
+    height: 900
+    footer: Reflection on Labelled Data in R
+    transition: slide
+    transition-speed: default
+    incremental: false
+    toc: true
+    toc-depth: 1
+    slide-number: true
+    scrollable: true
+    smaller: true
+    code-fold: false
+    code-overflow: wrap
+    number-sections: false
+    number-depth: 5
+    embed-resources: true
+    css: styles.css
+editor: visual
+execute:
+  echo: true
+  freeze: auto
+---
+
+# Overview
+
+## What This Deck Covers
+
+::: incremental
+- Labelled data and my MSDM CEP
+- Techniques relevant to my CEP
+- Step 2: the initial data cleaning
+- Step 3: the next phase of cleaning
+- The two approaches compared
+:::
+
+::: notes
+Speaker notes: set up the five prompts in one breath, then say the deck follows them in order.
+:::
+
+# 1. Labelled Data and My CEP
+
+## What Is Labelled Data?
+
+::: prompt-box
+What is labelled data? Does your MSDM CEP involve labelled data? Explain why or why not.
+:::
+
+Labelled data is data where numeric values come with labels that explain what they mean. In the Case 31 file, 1 is attached to Strongly Disagree and 5 to Strongly Agree, and each column carries a label for the question it measures. When `haven` reads an SPSS `.sav` file into R, those labels come along with the numbers, so I can read the results without checking the questionnaire.
+
+. . .
+
+**My capstone does not involve labelled data yet.** We are using secondary data, not survey responses, so there is no SPSS file with built-in labels.
+
+## My CEP and Labelled Data
+
+::::: columns
+::: {.column width="50%"}
+**What the data looks like**
+
+Our main sources are donation and contact exports from Network for Good, email send reports (open rates, click rates, and dollars raised per send), and the Wix site traffic overview. Instagram insights are requested. The files will most likely arrive as CSV or spreadsheets with numbers and text. The exact format is still to be confirmed with the Foundation, and donor records will be de-identified with anonymous supporter IDs.
+:::
+
+::: {.column width="50%"}
+**Why it matters**
+
+Without built-in labels, our team has to create them. For example, we can code donor status or channel of entry as numbers and document what each code means in a codebook in R. That gives us the same benefit labelled data gave me in Case 31: results we can read without guessing what a 1 or a 2 means.
+:::
+:::::
+
+::: aside
+Aside: `haven` reads labelled SPSS files, and `labelled` lets me add value labels myself to plain CSV data.
+:::
+
+# 2. Techniques for My CEP
+
+## Relevant Techniques
+
+::: prompt-box
+What techniques are relevant for your MSDM CEP? Please elaborate on how these approaches might help you address your AO for CEP.
+:::
+
+My AO1 is rule-based multi-touch attribution: which channel brings in new donors. Three techniques from this term apply.
+
+::: incremental
+- **Joining records with `dplyr`.** Merging the Network for Good records on the anonymous supporter ID links each gift to its recorded entry point. The email reports and Wix traffic can only be matched by date.
+- **Rule-based attribution coding with `case_when()`, `arrange()`, and `lubridate`.** Sorting each donor's records by date and keeping the first or last touch gives credit to one channel and assigns each gift to a campaign period.
+- **Grouped summaries and tests with `group_by()`, Wilson confidence intervals, and `chisq.test()` or `fisher.test()`.** Counting new donors by channel and comparing new and returning donors shows which channel is most common and whether the difference is real.
+:::
+
+## Expected Cleaning Challenges
+
+Cleaning will come first, and the biggest risk is matching records.
+
+::: incremental
+- It is not yet confirmed that one anonymous ID links donation, event, and newsletter records.
+- We expect duplicate contacts and repeated rows.
+- We expect missing values, especially a blank source or channel field, since the donation form may not capture how people heard about the Foundation.
+- Campaigns may be tagged inconsistently, email and social figures are measured differently, and the first-year member group is small.
+:::
+
+::: notes
+The capstone is still a work in progress, so these are expected issues, not confirmed findings.
+:::
+
+# 3. Step 2: Initial Data Cleaning
+
+## What I Saw in Step 2
+
+::: prompt-box
+In Step 2, you saw the initial data cleaning process. Describe it and what lessons you got from it.
+:::
+
+Step 2 walked through the initial data preparation for the COVID-19 coffee shop study. The data came from two places: the survey in Qualtrics, saved as an SPSS file, and participant records from Prolific, saved as CSV. It was collected in two waves, and the first wave held about 67% of the responses.
+
+::: incremental
+- **Screening first.** A short survey asked about several kinds of businesses, so people would not know which one the study targeted. Only adults who had visited a coffee shop for at least 15 minutes were invited to the main study.
+- **Eligibility check.** The main study asked the coffee shop question again. Some people answered differently the second time and were removed.
+- **Attention checks.** A few questions confirmed that respondents were real people paying attention, and the data was filtered with them.
+- **Who was kept.** Only approved participants were kept, plus a few returned or timed-out ones whose responses were still usable.
+- **Format.** The SPSS file was read into R with `haven`, so the variable and value labels carried over.
+:::
+
+## Lessons From Step 2
+
+The main lesson is to verify before analyzing. When someone says one thing in the screening survey and something different in the main study, their answers can distort the data, so those respondents have to be removed. Checking consistency and using attention checks protects the quality of the sample. It also saves money, because the researchers had already paid people who were later disqualified. Starting clean keeps the rest of the workflow consistent.[^1]
+
+[^1]: Source: W10 Step 2 video on initial data preparation for the COVID-19 coffee shop study.
+
+# 4. Step 3: The Next Phase
+
+## What I Saw in Step 3
+
+::: prompt-box
+In Step 3, you saw the next phase of data cleaning. Describe it and what the key takeaways are.
+:::
+
+Step 3 was a second pass, focused on the variables the analysis would use. The data had already been screened for bad responses, but it was still messy.
+
+::: incremental
+- **Duplicate IDs.** There were 799 unique IDs for 800 people. One ID appeared twice, but the two people lived on opposite coasts and their answers looked fine, so both were kept.
+- **Reverse-worded items.** Some items were worded in the opposite direction, so they were reversed (for a 7-point scale, 8 minus the value) to make high mean high.
+- **Recoding.** Some scales had wrong numbers, for example 7, 8, 9, 11, 12 where 2 through 7 should be, because an item was deleted and added in the survey tool. These were recoded with `case_match()`.
+- **Verification.** After each recode, a `group_by()` and `count()` check confirmed every old value matched exactly one new value.
+- **Further quality filters.** Respondents were flagged when they said they noticed vaccination, hand washing, or social distancing more than mask wearing. Those who failed two or more of these checks and also finished the survey in under 10 or over 30 minutes were excluded.
+:::
+
+## Key Takeaways From Step 3
+
+The key takeaway is that cleaning takes more than one pass. The first pass removes bad responses. The second pass fixes how the remaining data is coded, so every value is categorized correctly and means what the survey designers intended. Looking at the data a second time also shows problems the first pass missed, such as wrong labels and missing scale points. Checking each fix, instead of trusting it, gives confidence that the data is accurate. The result is data that is cleaner and easier to read, and averages that actually mean something.
+
+# 5. Comparing the Two Approaches
+
+## Differences in Approach
+
+::: prompt-box
+What are the big differences between the two approaches and the impact on the final sample size and response quality?
+:::
+
+::::: columns
+::: {.column width="50%"}
+**Step 2 approach: who stays in**
+
+It screened out ineligible and careless respondents: people who did not meet the coffee shop criteria, those who answered the eligibility question differently the second time, and those who failed attention checks. Only approved participants were kept. This left about 800 respondents.
+:::
+
+::: {.column width="50%"}
+**Step 3 approach: how answers are coded**
+
+It focused on the variables used in the analysis: reversing reverse-worded items, recoding wrong numbers, verifying each change, and excluding a few more people who failed several checks. This brought the sample from 800 down to 736.
+:::
+:::::
+
+## Impact on Response Quality
+
+Both approaches shrink the sample, but both make the responses stronger. Step 2 protects quality by making sure the people who remain are eligible and paying attention. Step 3 protects it by making sure their answers are consistent and coded correctly, so a high score really means high. When a respondent says one thing in the screening survey and something different in a follow-up question, keeping them would distort the results. Losing 64 of 800 people is a small cost for data without errors, and the remaining responses give a clearer and more reliable picture.
+
+## Summary
+
+::: incremental
+- Cleaning happens in more than one pass: first decide who stays, then fix how answers are coded.
+- A smaller sample (800 to 736) is worth it for higher quality responses.
+- Labelled data keeps meaning attached to the numbers, and my capstone will need its own labels and codebook.
+:::
+
+\:::
+
+# Appendix {.unnumbered}
+
+## Appendix {.unnumbered}
+
+- [GitHub Pages report](https://michelleeediazzz.github.io/REPO-NAME/FILENAME.html)
+- [GitHub Repo](https://github.com/MichelleeeDiazzz/REPO-NAME)

@@ -1,0 +1,17 @@
+/* Custom styles for the W10 DWV Reflection slides */
+.reveal h1,
+.reveal h2 {
+  letter-spacing: 0.02em;
+}
+
+.reveal .slide-number {
+  font-size: 0.6em;
+}
+
+.prompt-box {
+  border-left: 6px solid #4E0000;
+  background: #E7E7E0;
+  padding: 0.5em 1em;
+  margin-bottom: 0.8em;
+  font-style: italic;
+}
